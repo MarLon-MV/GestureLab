@@ -1,7 +1,7 @@
 import math
 
 MUNECA = 0
-
+UMBRAL_PINZA = 0.3
 # Diccionario: nombre del dedo -> tupla (punta, articulación media)
 DEDOS = {
     "indice": (8, 6),
@@ -66,3 +66,21 @@ class GestoPuño(Gesto):
     def detectar(self, landmarks):
         # Un puño se define como una mano cerrada, es decir, ningún dedo extendido.
         return self.contar_dedos(landmarks) == 0
+
+
+class GestoPinza(Gesto):
+    def __init__(self):
+        # Llama al constructor de la clase base con el nombre "pinza"
+        super().__init__("pinza")
+
+    def calcular_proporcion(self, landmarks):
+        # Calcula la distancia entre las puntas del pulgar y del índice
+        distancia_pulgar_indice = self.distancia(landmarks[4], landmarks[8])
+        # Calcula el tamaño de la palma (de la muñeca al punto 9)
+        tamaño_palma = self.distancia(landmarks[MUNECA], landmarks[9])
+        # Devuelve la primera dividida entre la segunda
+        return distancia_pulgar_indice / tamaño_palma
+
+    def detectar(self, landmarks):
+        # Devuelve True si la proporción es menor que UMBRAL_PINZA
+        return self.calcular_proporcion(landmarks) < UMBRAL_PINZA
