@@ -4,6 +4,7 @@ from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
 from gestos import GestoManoAbierta, GestoPuño, GestoPinza
+from estabilizador import Estabilizador
 
 RUTA_MODELO = "modelos/hand_landmarker.task"
 
@@ -40,6 +41,7 @@ def main():
 
     detector = crear_detector()
     gestos = [GestoManoAbierta(), GestoPuño(), GestoPinza()]
+    estabilizador = Estabilizador()
 
     while True:
 
@@ -57,15 +59,25 @@ def main():
 
         resultado = detector.detect(imagen_mp)
 
+        # Se reinicia en cada fotograma: si no hay gesto, se queda en None
+        gesto_detectado = None
+
         if resultado.hand_landmarks:
             dibujar_mano(fotograma, resultado.hand_landmarks[0])
             landmarks = resultado.hand_landmarks[0]
 
             for gesto in gestos:
                 if gesto.detectar(landmarks):
-                    cv2.putText(fotograma, gesto.nombre, (10, 40),
-                                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+                    # Apuntamos el nombre del gesto y dejamos de buscar
+                    gesto_detectado = gesto.nombre
                     break
+
+        # Se llama SIEMPRE, también sin mano, para que el historial avance
+        gesto_estable = estabilizador.actualizar(gesto_detectado)
+
+        if gesto_estable is not None:
+            cv2.putText(fotograma, f"Gesto estable: {gesto_estable}", (10, 80),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
 
         cv2.imshow("GestureLab", fotograma)
 
