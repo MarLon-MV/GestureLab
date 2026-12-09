@@ -3,7 +3,7 @@ import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
-from gestos import GestoManoAbierta, GestoPuño
+from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 
 RUTA_MODELO = "modelos/hand_landmarker.task"
 
@@ -39,7 +39,7 @@ def main():
         return
 
     detector = crear_detector()
-    gesto = GestoPuño()
+    gestos = [GestoManoAbierta(), GestoPuño(), GestoPinza()]
 
     while True:
 
@@ -59,9 +59,13 @@ def main():
 
         if resultado.hand_landmarks:
             dibujar_mano(fotograma, resultado.hand_landmarks[0])
-            if gesto.detectar(resultado.hand_landmarks[0]):
-                cv2.putText(fotograma, gesto.nombre, (10, 40),
-                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+            landmarks = resultado.hand_landmarks[0]
+
+            for gesto in gestos:
+                if gesto.detectar(landmarks):
+                    cv2.putText(fotograma, gesto.nombre, (10, 40),
+                                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+                    break
 
         cv2.imshow("GestureLab", fotograma)
 
