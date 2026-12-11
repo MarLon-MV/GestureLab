@@ -82,5 +82,15 @@ class GestoPinza(Gesto):
         return distancia_pulgar_indice / tamaño_palma
 
     def detectar(self, landmarks):
-        # Devuelve True si la proporción es menor que UMBRAL_PINZA
-        return self.calcular_proporcion(landmarks) < UMBRAL_PINZA
+        # 1. Pulgar e índice juntos: la proporción es menor que el umbral
+        if self.calcular_proporcion(landmarks) >= UMBRAL_PINZA:
+            return False
+
+        # 2. Corazón, anular y meñique deben estar extendidos (el índice no cuenta)
+        for nombre in ["corazon", "anular", "menique"]:
+            punta, articulacion = DEDOS[nombre]
+            if not self.dedo_extendido(landmarks, punta, articulacion):
+                return False
+
+        # 3. Si ninguna comprobación falló, es una pinza
+        return True

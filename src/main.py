@@ -40,7 +40,9 @@ def main():
         return
 
     detector = crear_detector()
-    gestos = [GestoManoAbierta(), GestoPuño(), GestoPinza()]
+    # La pinza va primero: con 3 dedos extendidos también cuenta 5 dedos y
+    # GestoManoAbierta la taparía
+    gestos = [GestoPinza(), GestoPuño(), GestoManoAbierta()]
     estabilizador = Estabilizador()
 
     while True:
