@@ -4,3 +4,5 @@ mediapipe==1.2.3
 pygame==2.6.1
 matplotlib==3.11.2
 pandas==3.1.2
+# pybullet se compila; en macOS: CFLAGS="-Dfdopen=fdopen" pip install -r requirements.txt
+pybullet==3.2.7

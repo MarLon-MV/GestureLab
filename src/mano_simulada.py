@@ -5,29 +5,92 @@ import pygame
 from actuadores import ActuadorServo
 from configuracion import cargar_configuracion, RUTA_CONFIG
 
-# dedo -> punto (x, y) donde nace
-BASES = {
-    "pulgar": (180, 400),
-    "indice": (220, 300),
-    "corazon": (280, 300),
-    "anular": (340, 300),
-    "menique": (400, 300),
+# Colores en RGB
+PIEL = (232, 184, 148)
+BORDE = (150, 100, 75)
+UNA = (250, 220, 205)
+
+# dedo -> (base, largo de las 3 falanges, inclinación en grados, grosor)
+FORMA_DEDOS = {
+    "indice": ((232, 285), (68, 48, 38), -6, 42),
+    "corazon": ((283, 275), (76, 55, 40), -1, 44),
+    "anular": ((334, 282), (70, 50, 38), 5, 42),
+    "menique": ((381, 300), (54, 38, 34), 12, 36),
 }
 
+# El pulgar va aparte: no se dobla hacia delante, sino sobre la palma
+BASE_PULGAR = (225, 385)
+LARGOS_PULGAR = (62, 50, 40)
+# Grados que gira cada falange del pulgar cuando el servo está a 180
+GIROS_PULGAR = (50, 130, 220)
 
-def dibujar_dedo(pantalla, base, angulo):
-    base_x, base_y = base
-    # Articulación: 100 píxeles por encima de la base
-    articulacion = (base_x, base_y - 100)
-    # sin y cos trabajan en radianes
-    angulo_rad = math.radians(angulo)
-    # La punta gira alrededor de la articulación (la y crece hacia abajo)
-    punta = (articulacion[0] + 80 * math.sin(angulo_rad),
-             articulacion[1] - 80 * math.cos(angulo_rad))
-    # Segmento fijo, de la base a la articulación
-    pygame.draw.line(pantalla, (255, 0, 0), base, articulacion, 30)
-    # Segmento que se dobla
-    pygame.draw.line(pantalla, (0, 255, 0), articulacion, punta, 18)
+PALMA = [(208, 285), (260, 268), (345, 272), (403, 298),
+         (392, 400), (360, 440), (260, 440), (210, 400)]
+
+
+def dibujar_tramo(pantalla, inicio, fin, grosor, color):
+    # Una línea con un círculo en cada extremo queda redondeada
+    pygame.draw.line(pantalla, color, inicio, fin, grosor)
+    pygame.draw.circle(pantalla, color, inicio, grosor // 2)
+    pygame.draw.circle(pantalla, color, fin, grosor // 2)
+
+
+def dibujar_falanges(pantalla, puntos, grosor):
+    for i in range(3):
+        # Cada falange es un poco más fina que la anterior
+        ancho = grosor - i * 4
+        # Primero el borde (más ancho) y encima la piel
+        dibujar_tramo(pantalla, puntos[i], puntos[i + 1], ancho + 6, BORDE)
+        dibujar_tramo(pantalla, puntos[i], puntos[i + 1], ancho, PIEL)
+        # Articulación
+        pygame.draw.circle(pantalla, BORDE, puntos[i], 4)
+    # Uña en la punta
+    pygame.draw.circle(pantalla, UNA, puntos[3], 9)
+
+
+def dibujar_dedo(pantalla, base, largos, inclinacion, grosor, angulo):
+    x, y = base
+    puntos = [base]
+    direccion = math.radians(inclinacion)
+
+    for i in range(3):
+        # Cada falange se dobla más que la anterior
+        doblado = math.radians(angulo * 0.45 * (i + 1))
+        # Escorzo: al doblarse hacia nosotros se ve más corta.
+        # Pasados los 90 grados el coseno es negativo y baja hacia la palma
+        visible = largos[i] * math.cos(doblado)
+        x += visible * math.sin(direccion)
+        y -= visible * math.cos(direccion)
+        puntos.append((x, y))
+
+    dibujar_falanges(pantalla, puntos, grosor)
+
+
+def dibujar_pulgar(pantalla, angulo):
+    x, y = BASE_PULGAR
+    puntos = [BASE_PULGAR]
+
+    for i in range(3):
+        # Empieza apuntando a la izquierda (-55) y gira hacia la palma
+        direccion = math.radians(-55 + angulo / 180 * GIROS_PULGAR[i])
+        x += LARGOS_PULGAR[i] * math.sin(direccion)
+        y -= LARGOS_PULGAR[i] * math.cos(direccion)
+        puntos.append((x, y))
+
+    dibujar_falanges(pantalla, puntos, 48)
+
+
+def dibujar_barras(pantalla, servos):
+    fuente = pygame.font.Font(None, 22)
+    y = 20
+    for nombre, servo in servos.items():
+        texto = fuente.render(nombre, True, (200, 200, 200))
+        pantalla.blit(texto, (440, y))
+        # Barra gris de fondo y, encima, la parte proporcional al ángulo
+        largo = int(70 * servo.angulo / servo.angulo_max)
+        pygame.draw.rect(pantalla, (70, 70, 70), (510, y + 3, 70, 9))
+        pygame.draw.rect(pantalla, (80, 200, 160), (510, y + 3, largo, 9))
+        y += 22
 
 
 def crear_servos(config):
@@ -40,11 +103,16 @@ def crear_servos(config):
 
 
 def dibujar_mano_simulada(pantalla, servos):
-    # Palma: (x, y, ancho, alto)
-    pygame.draw.rect(pantalla, (100, 100, 100), (190, 290, 240, 140))
-    # Cada dedo en su sitio y con el ángulo de su servo
-    for nombre, servo in servos.items():
-        dibujar_dedo(pantalla, BASES[nombre], servo.angulo)
+    # La palma va primero para que los dedos queden encima
+    pygame.draw.polygon(pantalla, PIEL, PALMA)
+    pygame.draw.polygon(pantalla, BORDE, PALMA, 3)
+
+    for nombre, (base, largos, inclinacion, grosor) in FORMA_DEDOS.items():
+        dibujar_dedo(pantalla, base, largos, inclinacion,
+                     grosor, servos[nombre].angulo)
+    # El pulgar el último: pasa por delante de los demás
+    dibujar_pulgar(pantalla, servos["pulgar"].angulo)
+    dibujar_barras(pantalla, servos)
 
 
 def main():

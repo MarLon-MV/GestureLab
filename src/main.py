@@ -11,7 +11,8 @@ from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 from estabilizador import Estabilizador
 from angulos import calcular_angulos_servos, calibrar
 from configuracion import cargar_configuracion, RUTA_CONFIG
-from mano_simulada import crear_servos, dibujar_mano_simulada
+from mano_simulada import crear_servos
+from mano_3d import Mano3D
 from registro import registrar, RUTA_CSV
 
 # Ruta completa del modelo, se ejecute desde donde se ejecute
@@ -74,6 +75,7 @@ def main():
     pygame.display.set_caption("Mano simulada")
     servos = crear_servos(config)
     salir = False
+    mano_3d = Mano3D()
     ultimo_gesto = None
 
     while True:
@@ -155,14 +157,14 @@ def main():
                 salir = True
 
         # Sin mano delante, los servos conservan su último ángulo
-        pantalla.fill((30, 30, 30))
-        dibujar_mano_simulada(pantalla, servos)
+        mano_3d.dibujar(pantalla, servos)
         pygame.display.flip()
 
         if cv2.waitKey(1) == ord("q") or salir:
             break
 
     camara.release()
+    mano_3d.cerrar()
     pygame.quit()
     detector.close()
     cv2.destroyAllWindows()
