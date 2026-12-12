@@ -105,6 +105,10 @@ def main():
         if gesto_estable is not None:
             cv2.putText(fotograma, f"Gesto estable: {gesto_estable}", (10, 80),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+            # Atajo: con un gesto estable manda la postura fija del config
+            postura = config["gestos"][gesto_estable]
+            for dedo, angulo in postura.items():
+                servos[dedo].ejecutar(angulo)
 
         cv2.imshow("GestureLab", fotograma)
 
