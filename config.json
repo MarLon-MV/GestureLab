@@ -1,0 +1,47 @@
+{
+    "servos": {
+        "pulgar": {
+            "angulo_min": 0,
+            "angulo_max": 180
+        },
+        "indice": {
+            "angulo_min": 0,
+            "angulo_max": 180
+        },
+        "corazon": {
+            "angulo_min": 0,
+            "angulo_max": 180
+        },
+        "anular": {
+            "angulo_min": 0,
+            "angulo_max": 180
+        },
+        "menique": {
+            "angulo_min": 0,
+            "angulo_max": 180
+        }
+    },
+    "gestos": {
+        "mano_abierta": {
+            "pulgar": 0,
+            "indice": 0,
+            "corazon": 0,
+            "anular": 0,
+            "menique": 0
+        },
+        "puño": {
+            "pulgar": 180,
+            "indice": 180,
+            "corazon": 180,
+            "anular": 180,
+            "menique": 180
+        },
+        "pinza": {
+            "pulgar": 90,
+            "indice": 90,
+            "corazon": 0,
+            "anular": 0,
+            "menique": 0
+        }
+    }
+}
