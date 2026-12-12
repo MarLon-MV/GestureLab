@@ -9,7 +9,7 @@ from mediapipe.tasks.python import vision
 
 from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 from estabilizador import Estabilizador
-from angulos import calcular_angulos_servos, calibrar
+from angulos import calcular_angulos_servos, calibrar, PUNTOS_ANGULO
 from configuracion import cargar_configuracion, RUTA_CONFIG
 from actuadores import crear_servos
 from mano_3d import Mano3D
@@ -47,12 +47,22 @@ def main():
     # Primero los archivos: si falta algo, se sale sin llegar a abrir la cámara
     try:
         config = cargar_configuracion(RUTA_CONFIG)
+        # Comprueba que están todos los datos de cada dedo
+        for dedo in PUNTOS_ANGULO:
+            datos = config["servos"][dedo]
+            for campo in ["angulo_min", "angulo_max", "recto", "doblado"]:
+                if campo not in datos:
+                    raise KeyError(campo)
+        servos = crear_servos(config)
         detector = crear_detector()
     except FileNotFoundError as error:
         print("Falta un archivo:", error)
         return
     except json.JSONDecodeError as error:
         print("config.json está mal escrito:", error)
+        return
+    except KeyError as error:
+        print("Falta un dato en config.json:", error)
         return
     except RuntimeError as error:
         print("No se pudo cargar el modelo:", error)
@@ -73,7 +83,6 @@ def main():
     pygame.init()
     pantalla = pygame.display.set_mode((600, 500))
     pygame.display.set_caption("Mano simulada")
-    servos = crear_servos(config)
     salir = False
     mano_3d = Mano3D()
     ultimo_gesto = None
