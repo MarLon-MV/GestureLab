@@ -1,3 +1,6 @@
+import json
+import os
+
 import cv2
 import mediapipe as mp
 import pygame
@@ -11,7 +14,9 @@ from configuracion import cargar_configuracion, RUTA_CONFIG
 from mano_simulada import crear_servos, dibujar_mano_simulada
 from registro import registrar, RUTA_CSV
 
-RUTA_MODELO = "modelos/hand_landmarker.task"
+# Ruta completa del modelo, se ejecute desde donde se ejecute
+CARPETA_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUTA_MODELO = os.path.join(CARPETA_PROYECTO, "modelos", "hand_landmarker.task")
 
 
 def crear_detector():
@@ -38,18 +43,31 @@ def dibujar_mano(fotograma, landmarks):
 
 def main():
 
+    # Primero los archivos: si falta algo, se sale sin llegar a abrir la cámara
+    try:
+        config = cargar_configuracion(RUTA_CONFIG)
+        detector = crear_detector()
+    except FileNotFoundError as error:
+        print("Falta un archivo:", error)
+        return
+    except json.JSONDecodeError as error:
+        print("config.json está mal escrito:", error)
+        return
+    except RuntimeError as error:
+        print("No se pudo cargar el modelo:", error)
+        return
+
     camara = cv2.VideoCapture(0)
 
     if not camara.isOpened():
         print("No se pudo abrir la cámara.")
+        detector.close()
         return
 
-    detector = crear_detector()
     # La pinza va primero: con 3 dedos extendidos también cuenta 5 dedos y
     # GestoManoAbierta la taparía
     gestos = [GestoPinza(), GestoPuño(), GestoManoAbierta()]
     estabilizador = Estabilizador()
-    config = cargar_configuracion(RUTA_CONFIG)
     # Ventana de pygame y un servo por dedo
     pygame.init()
     pantalla = pygame.display.set_mode((600, 500))
@@ -107,15 +125,27 @@ def main():
         if gesto_estable is not None:
             cv2.putText(fotograma, f"Gesto estable: {gesto_estable}", (10, 80),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
-            # Atajo: con un gesto estable manda la postura fija del config
-            postura = config["gestos"][gesto_estable]
-            for dedo, angulo in postura.items():
-                servos[dedo].ejecutar(angulo)
 
-        # Solo se guarda cuando el gesto estable cambia, no en cada fotograma
-        if gesto_estable is not None and gesto_estable != ultimo_gesto:
-            registrar(RUTA_CSV, gesto_estable, config["gestos"][gesto_estable])
+        # Solo es True en el fotograma en que cambia el gesto estable
+        gesto_nuevo = gesto_estable != ultimo_gesto
         ultimo_gesto = gesto_estable
+
+        if gesto_estable is not None:
+            try:
+                # Atajo: con un gesto estable manda la postura fija del config
+                postura = config["gestos"][gesto_estable]
+                for dedo, angulo in postura.items():
+                    servos[dedo].ejecutar(angulo)
+
+                # Se guarda una vez por gesto, no en cada fotograma
+                if gesto_nuevo:
+                    registrar(RUTA_CSV, gesto_estable, postura)
+            except KeyError as error:
+                if gesto_nuevo:
+                    print("Falta en config.json:", error)
+            except ValueError as error:
+                if gesto_nuevo:
+                    print("Ángulo no válido en config.json:", error)
 
         cv2.imshow("GestureLab", fotograma)
 
