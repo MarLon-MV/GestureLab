@@ -10,12 +10,10 @@ RUTA_CONFIG = os.path.join(CARPETA_PROYECTO, "config.json")
 
 
 def cargar_configuracion(ruta):
-    # TODO 1: abre el archivo en modo lectura con encoding="utf-8"
-    #         usando "with open(...) as archivo:"
+    # utf-8 para que se lea bien la ñ de "puño"
     with open(ruta, "r", encoding="utf-8") as archivo:
-        # TODO 2: dentro del with, carga el contenido con json.load(archivo)
+        # json.load convierte el contenido en un diccionario
         config = json.load(archivo)
-    # TODO 3: devuelve el diccionario resultante
     return config
 
 

@@ -12,32 +12,29 @@ PUNTOS_ANGULO = {
 
 def calcular_angulo(a, b, c):
     # a, b, c son tuplas (x, y). Devuelve el ángulo en b, entre 0 y 180
-    # TODO 1: dirección de b->a con math.atan2(dy, dx)
+    # Dirección del segmento b->a (atan2 recibe primero la y)
     angulo_a = math.atan2(a[1] - b[1], a[0] - b[0])
-    # TODO 2: dirección de b->c
+    # Dirección del segmento b->c
     angulo_c = math.atan2(c[1] - b[1], c[0] - b[0])
-    # TODO 3: resta, pasa a grados y quita el signo
+    # Diferencia entre las dos direcciones, en grados y sin signo
     angulo = math.degrees(angulo_c - angulo_a)
     angulo = abs(angulo)
-    # TODO 4: si pasa de 180, usa 360 - angulo
+    # Nos quedamos con el ángulo más pequeño
     if angulo > 180:
         angulo = 360 - angulo
-    # TODO 5: devuelve el ángulo
     return angulo
 
 
 def calcular_angulos_servos(landmarks, ancho, alto):
     angulos = {}
     for dedo, (base, medio, punta) in PUNTOS_ANGULO.items():
-        # TODO 1: crea las tuplas a, b y c en PÍXELES a partir de
-        #         landmarks[base], landmarks[medio] y landmarks[punta]
-        #         (x * ancho, y * alto)
+        # Puntos en píxeles (si no, la imagen deforma los ángulos)
         a = (landmarks[base].x * ancho, landmarks[base].y * alto)
         b = (landmarks[medio].x * ancho, landmarks[medio].y * alto)
         c = (landmarks[punta].x * ancho, landmarks[punta].y * alto)
-        # TODO 2: calcula el ángulo de la articulación con calcular_angulo
+        # Ángulo de la articulación media
         angulo = calcular_angulo(a, b, c)
-        # TODO 3: guarda en angulos[dedo] el ángulo del servo (180 - ángulo)
+        # Dedo recto (180) = servo 0; cuanto más doblado, más sube
         angulos[dedo] = 180 - angulo
     return angulos
 
