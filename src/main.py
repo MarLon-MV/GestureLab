@@ -11,7 +11,7 @@ from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 from estabilizador import Estabilizador
 from angulos import calcular_angulos_servos, calibrar
 from configuracion import cargar_configuracion, RUTA_CONFIG
-from mano_simulada import crear_servos
+from actuadores import crear_servos
 from mano_3d import Mano3D
 from registro import registrar, RUTA_CSV
 

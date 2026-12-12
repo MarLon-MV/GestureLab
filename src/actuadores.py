@@ -25,6 +25,15 @@ class ActuadorServo(Actuador):
         self.angulo = valor
 
 
+def crear_servos(config):
+    servos = {}
+    for nombre, datos in config["servos"].items():
+        # Un servo por cada dedo del config
+        servos[nombre] = ActuadorServo(
+            nombre, datos["angulo_min"], datos["angulo_max"])
+    return servos
+
+
 if __name__ == "__main__":
     servo = ActuadorServo("indice")
     servo.ejecutar(90)

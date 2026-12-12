@@ -8,8 +8,6 @@ import numpy as np
 import pybullet as p
 import pygame
 
-from mano_simulada import dibujar_barras
-
 CARPETA_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUTA_MODELO_3D = os.path.join(
     CARPETA_PROYECTO, "modelos", "handbot", "HandBot.urdf")
@@ -27,6 +25,19 @@ ANCHO, ALTO = 600, 500
 # Se dibuja más pequeño y se amplía: así va bastante más rápido
 ANCHO_3D, ALTO_3D = 420, 350
 FONDO = (30, 30, 30)
+
+
+def dibujar_barras(pantalla, servos):
+    fuente = pygame.font.Font(None, 22)
+    y = 20
+    for nombre, servo in servos.items():
+        texto = fuente.render(nombre, True, (200, 200, 200))
+        pantalla.blit(texto, (440, y))
+        # Barra gris de fondo y, encima, la parte proporcional al ángulo
+        largo = int(70 * servo.angulo / servo.angulo_max)
+        pygame.draw.rect(pantalla, (70, 70, 70), (510, y + 3, 70, 9))
+        pygame.draw.rect(pantalla, (80, 200, 160), (510, y + 3, largo, 9))
+        y += 22
 
 
 class Mano3D:

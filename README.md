@@ -9,7 +9,7 @@ controlar una **mano simulada** en pantalla, con un servo virtual por dedo
 1. OpenCV lee la imagen de la webcam.
 2. MediaPipe localiza los 21 puntos (*landmarks*) de la mano.
 3. Se mide con `math` cuánto está doblado cada dedo y se mueve su servo.
-4. La mano simulada, dibujada con pygame, copia la postura.
+4. La mano simulada en 3D (PyBullet, mostrada con pygame) copia la postura.
 5. Si un gesto se mantiene estable, los servos van a una postura fija.
 6. Cada gesto estable se guarda con su hora en un archivo CSV.
 
@@ -57,13 +57,6 @@ Para ver la gráfica de cuántas veces se ha usado cada gesto:
 python src/grafica.py
 ```
 
-Para probar la mano simulada sin cámara (flecha arriba dobla los dedos, flecha
-abajo los estira):
-
-```bash
-python src/mano_simulada.py
-```
-
 ## Configuración
 
 El archivo `config.json` se puede editar sin tocar el código:
@@ -87,8 +80,8 @@ Los gestos se guardan en `datos/registro.csv` con estas columnas:
 | `src/gestos.py` | clase base `Gesto` y un gesto por cada clase derivada |
 | `src/estabilizador.py` | acepta un gesto solo si se repite (`deque`) |
 | `src/angulos.py` | ángulo de cada dedo y calibración |
-| `src/actuadores.py` | clase base `Actuador` y `ActuadorServo` |
-| `src/mano_simulada.py` | dibujo de la mano con pygame |
+| `src/actuadores.py` | clase base `Actuador`, `ActuadorServo` y creación de los servos |
+| `src/mano_3d.py` | dibujo de la mano 3D (`Mano3D`) y barras de los servos |
 | `src/configuracion.py` | lectura de `config.json` |
 | `src/registro.py` | escritura del CSV |
 | `src/grafica.py` | gráfica con pandas y matplotlib |
