@@ -1,5 +1,6 @@
 import cv2
 import mediapipe as mp
+import pygame
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
@@ -7,6 +8,7 @@ from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 from estabilizador import Estabilizador
 from angulos import calcular_angulos_servos, calibrar
 from configuracion import cargar_configuracion, RUTA_CONFIG
+from mano_simulada import crear_servos, dibujar_mano_simulada
 
 RUTA_MODELO = "modelos/hand_landmarker.task"
 
@@ -47,6 +49,12 @@ def main():
     gestos = [GestoPinza(), GestoPuño(), GestoManoAbierta()]
     estabilizador = Estabilizador()
     config = cargar_configuracion(RUTA_CONFIG)
+    # Ventana de pygame y un servo por dedo
+    pygame.init()
+    pantalla = pygame.display.set_mode((600, 500))
+    pygame.display.set_caption("Mano simulada")
+    servos = crear_servos(config)
+    salir = False
 
     while True:
 
@@ -86,6 +94,7 @@ def main():
                 servo = config["servos"][dedo]
                 angulo = calibrar(medido, servo["recto"], servo["doblado"],
                                   servo["angulo_min"], servo["angulo_max"])
+                servos[dedo].ejecutar(angulo)
                 cv2.putText(fotograma, f"{dedo}: {int(angulo)}", (10, y),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2)
                 y += 30
@@ -99,10 +108,21 @@ def main():
 
         cv2.imshow("GestureLab", fotograma)
 
-        if cv2.waitKey(1) == ord("q"):
+        # La X de la ventana de pygame también cierra el programa
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                salir = True
+
+        # Sin mano delante, los servos conservan su último ángulo
+        pantalla.fill((30, 30, 30))
+        dibujar_mano_simulada(pantalla, servos)
+        pygame.display.flip()
+
+        if cv2.waitKey(1) == ord("q") or salir:
             break
 
     camara.release()
+    pygame.quit()
     detector.close()
     cv2.destroyAllWindows()
 
