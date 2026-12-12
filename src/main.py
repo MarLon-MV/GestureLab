@@ -5,6 +5,8 @@ from mediapipe.tasks.python import vision
 
 from gestos import GestoManoAbierta, GestoPuño, GestoPinza
 from estabilizador import Estabilizador
+from angulos import calcular_angulos_servos, calibrar
+from configuracion import cargar_configuracion, RUTA_CONFIG
 
 RUTA_MODELO = "modelos/hand_landmarker.task"
 
@@ -44,6 +46,7 @@ def main():
     # GestoManoAbierta la taparía
     gestos = [GestoPinza(), GestoPuño(), GestoManoAbierta()]
     estabilizador = Estabilizador()
+    config = cargar_configuracion(RUTA_CONFIG)
 
     while True:
 
@@ -73,6 +76,19 @@ def main():
                     # Apuntamos el nombre del gesto y dejamos de buscar
                     gesto_detectado = gesto.nombre
                     break
+
+            # Ángulo de cada servo según lo doblado que está cada dedo
+            alto, ancho = fotograma.shape[:2]
+            angulos = calcular_angulos_servos(landmarks, ancho, alto)
+
+            y = 120
+            for dedo, medido in angulos.items():
+                servo = config["servos"][dedo]
+                angulo = calibrar(medido, servo["recto"], servo["doblado"],
+                                  servo["angulo_min"], servo["angulo_max"])
+                cv2.putText(fotograma, f"{dedo}: {int(angulo)}", (10, y),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2)
+                y += 30
 
         # Se llama SIEMPRE, también sin mano, para que el historial avance
         gesto_estable = estabilizador.actualizar(gesto_detectado)

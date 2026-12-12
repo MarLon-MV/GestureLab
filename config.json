@@ -2,23 +2,33 @@
     "servos": {
         "pulgar": {
             "angulo_min": 0,
-            "angulo_max": 180
+            "angulo_max": 180,
+            "recto": 18,
+            "doblado": 78
         },
         "indice": {
             "angulo_min": 0,
-            "angulo_max": 180
+            "angulo_max": 180,
+            "recto": 10,
+            "doblado": 155
         },
         "corazon": {
             "angulo_min": 0,
-            "angulo_max": 180
+            "angulo_max": 180,
+            "recto": 5,
+            "doblado": 145
         },
         "anular": {
             "angulo_min": 0,
-            "angulo_max": 180
+            "angulo_max": 180,
+            "recto": 5,
+            "doblado": 145
         },
         "menique": {
             "angulo_min": 0,
-            "angulo_max": 180
+            "angulo_max": 180,
+            "recto": 8,
+            "doblado": 135
         }
     },
     "gestos": {
