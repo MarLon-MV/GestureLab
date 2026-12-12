@@ -41,6 +41,12 @@ pip install -r requirements.txt
 El modelo de MediaPipe (`modelos/hand_landmarker.task`) ya viene en el
 repositorio. En macOS hay que dar permiso de cámara a la terminal o a VS Code.
 
+En macOS, `pybullet` se compila durante la instalación. Si falla, usa:
+
+```bash
+CFLAGS="-Dfdopen=fdopen" pip install -r requirements.txt
+```
+
 ## Uso
 
 ```bash
@@ -88,6 +94,16 @@ Los gestos se guardan en `datos/registro.csv` con estas columnas:
 
 ## Errores habituales
 
-El programa avisa y termina si falta `config.json` o el modelo, o si alguno está
-dañado. Si un gesto no tiene postura válida en `config.json`, avisa y sigue
-funcionando.
+El programa avisa y termina si no puede cargar `config.json`, el modelo de
+MediaPipe o el modelo 3D, si a `config.json` le faltan datos de algún dedo o si
+no se puede abrir la cámara. Si un gesto no tiene postura válida en
+`config.json`, avisa y sigue funcionando.
+
+## Créditos
+
+El modelo 3D de la mano (`modelos/handbot/`) es de Devashish Harsh, del proyecto
+[OpenCV-HandBot](https://github.com/DevashishHarsh/OpenCV-HandBot), con licencia
+MIT (incluida en `modelos/handbot/LICENSE`).
+
+De ese proyecto solo se usa el modelo 3D. El código que lo conecta con los
+servos (`src/mano_3d.py`) es de GestureLab.
