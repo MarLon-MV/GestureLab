@@ -3,6 +3,7 @@ import os
 
 import cv2
 import mediapipe as mp
+import pybullet as p
 import pygame
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
@@ -55,6 +56,7 @@ def main():
                     raise KeyError(campo)
         servos = crear_servos(config)
         detector = crear_detector()
+        mano_3d = Mano3D()
     except FileNotFoundError as error:
         print("Falta un archivo:", error)
         return
@@ -66,6 +68,9 @@ def main():
         return
     except RuntimeError as error:
         print("No se pudo cargar el modelo:", error)
+        return
+    except p.error as error:
+        print("No se pudo cargar el modelo 3D:", error)
         return
 
     camara = cv2.VideoCapture(0)
@@ -84,7 +89,6 @@ def main():
     pantalla = pygame.display.set_mode((600, 500))
     pygame.display.set_caption("Mano simulada")
     salir = False
-    mano_3d = Mano3D()
     ultimo_gesto = None
 
     while True:
