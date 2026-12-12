@@ -9,6 +9,7 @@ from estabilizador import Estabilizador
 from angulos import calcular_angulos_servos, calibrar
 from configuracion import cargar_configuracion, RUTA_CONFIG
 from mano_simulada import crear_servos, dibujar_mano_simulada
+from registro import registrar, RUTA_CSV
 
 RUTA_MODELO = "modelos/hand_landmarker.task"
 
@@ -55,6 +56,7 @@ def main():
     pygame.display.set_caption("Mano simulada")
     servos = crear_servos(config)
     salir = False
+    ultimo_gesto = None
 
     while True:
 
@@ -109,6 +111,11 @@ def main():
             postura = config["gestos"][gesto_estable]
             for dedo, angulo in postura.items():
                 servos[dedo].ejecutar(angulo)
+
+        # Solo se guarda cuando el gesto estable cambia, no en cada fotograma
+        if gesto_estable is not None and gesto_estable != ultimo_gesto:
+            registrar(RUTA_CSV, gesto_estable, config["gestos"][gesto_estable])
+        ultimo_gesto = gesto_estable
 
         cv2.imshow("GestureLab", fotograma)
 
