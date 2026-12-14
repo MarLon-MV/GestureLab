@@ -1,24 +1,24 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from registro import RUTA_CSV
+from logger import CSV_PATH
 
 
-def main(ruta=RUTA_CSV):
-    # El CSV no existe hasta que main.py registra el primer gesto
+def main(path=CSV_PATH):
+    # The CSV does not exist until main.py logs the first gesture
     try:
-        datos = pd.read_csv(ruta, encoding="utf-8")
+        data = pd.read_csv(path, encoding="utf-8")
     except FileNotFoundError:
-        print("Todavía no hay registro. Ejecuta antes: python src/main.py")
+        print("There is no log yet. Run this first: python src/main.py")
         return
 
-    # Cuenta cuántas veces aparece cada gesto en la columna "gesto"
-    conteo = datos["gesto"].value_counts()
+    # Counts how many times each gesture appears in the "gesture" column
+    counts = data["gesture"].value_counts()
 
-    conteo.plot(kind="bar")
-    plt.title("Veces que se usó cada gesto")
-    plt.xlabel("Gesto")
-    plt.ylabel("Veces")
+    counts.plot(kind="bar")
+    plt.title("Times each gesture was used")
+    plt.xlabel("Gesture")
+    plt.ylabel("Times")
     plt.xticks(rotation=0)
     plt.tight_layout()
     plt.show()

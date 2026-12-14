@@ -1,45 +1,45 @@
-class Actuador:
-    def __init__(self, nombre):
-        self.nombre = nombre
+class Actuator:
+    def __init__(self, name):
+        self.name = name
 
-    def ejecutar(self, valor):
-        # Cada clase derivada debe sobrescribir este método
-        raise NotImplementedError("Cada actuador debe implementar ejecutar()")
+    def execute(self, value):
+        # Every derived class must override this method
+        raise NotImplementedError("Every actuator must implement execute()")
 
 
-class ActuadorServo(Actuador):
-    def __init__(self, nombre, angulo_min=0, angulo_max=180):
-        super().__init__(nombre)
-        # Límites propios de cada servo
-        self.angulo_min = angulo_min
-        self.angulo_max = angulo_max
-        # Empieza en la posición mínima
-        self.angulo = angulo_min
+class ServoActuator(Actuator):
+    def __init__(self, name, min_angle=0, max_angle=180):
+        super().__init__(name)
+        # Own limits of each servo
+        self.min_angle = min_angle
+        self.max_angle = max_angle
+        # Starts at the minimum position
+        self.angle = min_angle
 
-    def ejecutar(self, valor):
-        # Rechaza los ángulos que el servo no puede alcanzar
-        if valor < self.angulo_min or valor > self.angulo_max:
+    def execute(self, value):
+        # Rejects the angles the servo cannot reach
+        if value < self.min_angle or value > self.max_angle:
             raise ValueError(
-                f"Valor {valor} fuera de rango [{self.angulo_min}, {self.angulo_max}]")
-        # Solo se guarda si el valor es válido
-        self.angulo = valor
+                f"Value {value} out of range [{self.min_angle}, {self.max_angle}]")
+        # Only stored if the value is valid
+        self.angle = value
 
 
-def crear_servos(config):
+def create_servos(config):
     servos = {}
-    for nombre, datos in config["servos"].items():
-        # Un servo por cada dedo del config
-        servos[nombre] = ActuadorServo(
-            nombre, datos["angulo_min"], datos["angulo_max"])
+    for name, data in config["servos"].items():
+        # One servo for each finger in the config
+        servos[name] = ServoActuator(
+            name, data["min_angle"], data["max_angle"])
     return servos
 
 
 if __name__ == "__main__":
-    servo = ActuadorServo("indice")
-    servo.ejecutar(90)
-    print(servo.angulo)      # esperado: 90
+    servo = ServoActuator("index")
+    servo.execute(90)
+    print(servo.angle)      # expected: 90
     try:
-        servo.ejecutar(200)
+        servo.execute(200)
     except ValueError as error:
         print("Error:", error)
-    print(servo.angulo)      # esperado: 90 (no cambió)
+    print(servo.angle)      # expected: 90 (unchanged)

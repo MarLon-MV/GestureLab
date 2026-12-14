@@ -8,23 +8,23 @@ import pygame
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
-from gestos import GestoManoAbierta, GestoPuño, GestoPinza
-from estabilizador import Estabilizador
-from angulos import calcular_angulos_servos, calibrar, PUNTOS_ANGULO
-from configuracion import cargar_configuracion, RUTA_CONFIG
-from actuadores import crear_servos
-from mano_3d import Mano3D
-from registro import registrar, RUTA_CSV
+from gestures import OpenHandGesture, FistGesture, PinchGesture
+from stabilizer import Stabilizer
+from angles import calculate_servo_angles, calibrate, ANGLE_POINTS
+from config_loader import load_config, CONFIG_PATH
+from actuators import create_servos
+from hand_3d import Hand3D
+from logger import log_gesture, CSV_PATH
 
-# Ruta completa del modelo, se ejecute desde donde se ejecute
-CARPETA_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUTA_MODELO = os.path.join(CARPETA_PROYECTO, "modelos", "hand_landmarker.task")
+# Full path of the model, wherever the program is run from
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODEL_PATH = os.path.join(PROJECT_DIR, "models", "hand_landmarker.task")
 
 
-def crear_detector():
+def create_detector():
 
     vision_options = vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=RUTA_MODELO),
+        base_options=BaseOptions(model_asset_path=MODEL_PATH),
         num_hands=1
     )
 
@@ -32,152 +32,152 @@ def crear_detector():
     return vision_detector
 
 
-def dibujar_mano(fotograma, landmarks):
-    # shape devuelve (alto, ancho, canales); nos quedamos con los dos primeros
-    alto, ancho = fotograma.shape[:2]
+def draw_hand(frame, landmarks):
+    # shape returns (height, width, channels); we keep the first two
+    height, width = frame.shape[:2]
 
-    for punto in landmarks:
-        x = int(punto.x * ancho)
-        y = int(punto.y * alto)
+    for point in landmarks:
+        x = int(point.x * width)
+        y = int(point.y * height)
 
-        cv2.circle(fotograma, (x, y), 5, (0, 255, 0), -1)
+        cv2.circle(frame, (x, y), 5, (0, 255, 0), -1)
 
 
 def main():
 
-    # Primero los archivos: si falta algo, se sale sin llegar a abrir la cámara
+    # Files first: if something is missing, exit before opening the camera
     try:
-        config = cargar_configuracion(RUTA_CONFIG)
-        # Comprueba que están todos los datos de cada dedo
-        for dedo in PUNTOS_ANGULO:
-            datos = config["servos"][dedo]
-            for campo in ["angulo_min", "angulo_max", "recto", "doblado"]:
-                if campo not in datos:
-                    raise KeyError(campo)
-        servos = crear_servos(config)
-        detector = crear_detector()
-        mano_3d = Mano3D()
+        config = load_config(CONFIG_PATH)
+        # Checks that all the data of every finger is there
+        for finger in ANGLE_POINTS:
+            data = config["servos"][finger]
+            for field in ["min_angle", "max_angle", "straight", "bent"]:
+                if field not in data:
+                    raise KeyError(field)
+        servos = create_servos(config)
+        detector = create_detector()
+        hand_3d = Hand3D()
     except FileNotFoundError as error:
-        print("Falta un archivo:", error)
+        print("A file is missing:", error)
         return
     except json.JSONDecodeError as error:
-        print("config.json está mal escrito:", error)
+        print("config.json is badly written:", error)
         return
     except KeyError as error:
-        print("Falta un dato en config.json:", error)
+        print("Data is missing in config.json:", error)
         return
     except RuntimeError as error:
-        print("No se pudo cargar el modelo:", error)
+        print("The model could not be loaded:", error)
         return
     except p.error as error:
-        print("No se pudo cargar el modelo 3D:", error)
+        print("The 3D model could not be loaded:", error)
         return
 
-    camara = cv2.VideoCapture(0)
+    camera = cv2.VideoCapture(0)
 
-    if not camara.isOpened():
-        print("No se pudo abrir la cámara.")
+    if not camera.isOpened():
+        print("The camera could not be opened.")
         detector.close()
         return
 
-    # La pinza va primero: con 3 dedos extendidos también cuenta 5 dedos y
-    # GestoManoAbierta la taparía
-    gestos = [GestoPinza(), GestoPuño(), GestoManoAbierta()]
-    estabilizador = Estabilizador()
-    # Ventana de pygame y un servo por dedo
+    # Pinch goes first: with 3 fingers extended it can also count 5 fingers
+    # and OpenHandGesture would hide it
+    gestures = [PinchGesture(), FistGesture(), OpenHandGesture()]
+    stabilizer = Stabilizer()
+    # pygame window and one servo per finger
     pygame.init()
-    pantalla = pygame.display.set_mode((600, 500))
-    pygame.display.set_caption("Mano simulada")
-    salir = False
-    ultimo_gesto = None
+    screen = pygame.display.set_mode((600, 500))
+    pygame.display.set_caption("Simulated hand")
+    should_quit = False
+    last_gesture = None
 
     while True:
 
-        ok, fotograma = camara.read()
+        ok, frame = camera.read()
 
         if not ok:
-            print("No se pudo leer el fotograma.")
+            print("The frame could not be read.")
             break
 
-        fotograma = cv2.flip(fotograma, 1)
+        frame = cv2.flip(frame, 1)
 
-        rgb = cv2.cvtColor(fotograma, cv2.COLOR_BGR2RGB)
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
-        imagen_mp = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
-        resultado = detector.detect(imagen_mp)
+        result = detector.detect(mp_image)
 
-        # Se reinicia en cada fotograma: si no hay gesto, se queda en None
-        gesto_detectado = None
+        # Reset on every frame: if there is no gesture, it stays None
+        detected_gesture = None
 
-        if resultado.hand_landmarks:
-            dibujar_mano(fotograma, resultado.hand_landmarks[0])
-            landmarks = resultado.hand_landmarks[0]
+        if result.hand_landmarks:
+            draw_hand(frame, result.hand_landmarks[0])
+            landmarks = result.hand_landmarks[0]
 
-            for gesto in gestos:
-                if gesto.detectar(landmarks):
-                    # Apuntamos el nombre del gesto y dejamos de buscar
-                    gesto_detectado = gesto.nombre
+            for gesture in gestures:
+                if gesture.detect(landmarks):
+                    # Store the gesture name and stop searching
+                    detected_gesture = gesture.name
                     break
 
-            # Ángulo de cada servo según lo doblado que está cada dedo
-            alto, ancho = fotograma.shape[:2]
-            angulos = calcular_angulos_servos(landmarks, ancho, alto)
+            # Angle of each servo according to how bent each finger is
+            height, width = frame.shape[:2]
+            angles = calculate_servo_angles(landmarks, width, height)
 
             y = 120
-            for dedo, medido in angulos.items():
-                servo = config["servos"][dedo]
-                angulo = calibrar(medido, servo["recto"], servo["doblado"],
-                                  servo["angulo_min"], servo["angulo_max"])
-                servos[dedo].ejecutar(angulo)
-                cv2.putText(fotograma, f"{dedo}: {int(angulo)}", (10, y),
+            for finger, measured in angles.items():
+                servo = config["servos"][finger]
+                angle = calibrate(measured, servo["straight"], servo["bent"],
+                                  servo["min_angle"], servo["max_angle"])
+                servos[finger].execute(angle)
+                cv2.putText(frame, f"{finger}: {int(angle)}", (10, y),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2)
                 y += 30
 
-        # Se llama SIEMPRE, también sin mano, para que el historial avance
-        gesto_estable = estabilizador.actualizar(gesto_detectado)
+        # ALWAYS called, even without a hand, so the history moves forward
+        stable_gesture = stabilizer.update(detected_gesture)
 
-        if gesto_estable is not None:
-            cv2.putText(fotograma, f"Gesto estable: {gesto_estable}", (10, 80),
+        if stable_gesture is not None:
+            cv2.putText(frame, f"Stable gesture: {stable_gesture}", (10, 80),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
 
-        # Solo es True en el fotograma en que cambia el gesto estable
-        gesto_nuevo = gesto_estable != ultimo_gesto
-        ultimo_gesto = gesto_estable
+        # Only True in the frame where the stable gesture changes
+        is_new_gesture = stable_gesture != last_gesture
+        last_gesture = stable_gesture
 
-        if gesto_estable is not None:
+        if stable_gesture is not None:
             try:
-                # Atajo: con un gesto estable manda la postura fija del config
-                postura = config["gestos"][gesto_estable]
-                for dedo, angulo in postura.items():
-                    servos[dedo].ejecutar(angulo)
+                # Shortcut: a stable gesture applies the fixed pose in config
+                pose = config["gestures"][stable_gesture]
+                for finger, angle in pose.items():
+                    servos[finger].execute(angle)
 
-                # Se guarda una vez por gesto, no en cada fotograma
-                if gesto_nuevo:
-                    registrar(RUTA_CSV, gesto_estable, postura)
+                # Logged once per gesture, not on every frame
+                if is_new_gesture:
+                    log_gesture(CSV_PATH, stable_gesture, pose)
             except KeyError as error:
-                if gesto_nuevo:
-                    print("Falta en config.json:", error)
+                if is_new_gesture:
+                    print("Missing in config.json:", error)
             except ValueError as error:
-                if gesto_nuevo:
-                    print("Ángulo no válido en config.json:", error)
+                if is_new_gesture:
+                    print("Invalid angle in config.json:", error)
 
-        cv2.imshow("GestureLab", fotograma)
+        cv2.imshow("GestureLab", frame)
 
-        # La X de la ventana de pygame también cierra el programa
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                salir = True
+        # The X of the pygame window also closes the program
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                should_quit = True
 
-        # Sin mano delante, los servos conservan su último ángulo
-        mano_3d.dibujar(pantalla, servos)
+        # Without a hand in view, the servos keep their last angle
+        hand_3d.draw(screen, servos)
         pygame.display.flip()
 
-        if cv2.waitKey(1) == ord("q") or salir:
+        if cv2.waitKey(1) == ord("q") or should_quit:
             break
 
-    camara.release()
-    mano_3d.cerrar()
+    camera.release()
+    hand_3d.close()
     pygame.quit()
     detector.close()
     cv2.destroyAllWindows()

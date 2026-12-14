@@ -1,23 +1,23 @@
 import json
 import os
 
-# Carpeta donde está este archivo (src)
-CARPETA_SRC = os.path.dirname(os.path.abspath(__file__))
-# La carpeta de arriba es la raíz del proyecto
-CARPETA_PROYECTO = os.path.dirname(CARPETA_SRC)
-# Ruta completa de config.json, se ejecute desde donde se ejecute
-RUTA_CONFIG = os.path.join(CARPETA_PROYECTO, "config.json")
+# Folder that contains this file (src)
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+# The folder above is the project root
+PROJECT_DIR = os.path.dirname(SRC_DIR)
+# Full path of config.json, wherever the program is run from
+CONFIG_PATH = os.path.join(PROJECT_DIR, "config.json")
 
 
-def cargar_configuracion(ruta):
-    # utf-8 para que se lea bien la ñ de "puño"
-    with open(ruta, "r", encoding="utf-8") as archivo:
-        # json.load convierte el contenido en un diccionario
-        config = json.load(archivo)
+def load_config(path):
+    # utf-8 so the file is read the same way on every system
+    with open(path, "r", encoding="utf-8") as file:
+        # json.load turns the content into a dictionary
+        config = json.load(file)
     return config
 
 
 if __name__ == "__main__":
-    config = cargar_configuracion(RUTA_CONFIG)
-    print(config["servos"]["indice"])
-    print(config["gestos"]["puño"])
+    config = load_config(CONFIG_PATH)
+    print(config["servos"]["index"])
+    print(config["gestures"]["fist"])

@@ -1,52 +1,52 @@
 import math
 
-# dedo -> (base, articulación media, punta)
-PUNTOS_ANGULO = {
-    "pulgar": (2, 3, 4),
-    "indice": (5, 6, 8),
-    "corazon": (9, 10, 12),
-    "anular": (13, 14, 16),
-    "menique": (17, 18, 20),
+# finger -> (base, middle joint, tip)
+ANGLE_POINTS = {
+    "thumb": (2, 3, 4),
+    "index": (5, 6, 8),
+    "middle": (9, 10, 12),
+    "ring": (13, 14, 16),
+    "pinky": (17, 18, 20),
 }
 
 
-def calcular_angulo(a, b, c):
-    # a, b, c son tuplas (x, y). Devuelve el ángulo en b, entre 0 y 180
-    # Dirección del segmento b->a (atan2 recibe primero la y)
-    angulo_a = math.atan2(a[1] - b[1], a[0] - b[0])
-    # Dirección del segmento b->c
-    angulo_c = math.atan2(c[1] - b[1], c[0] - b[0])
-    # Diferencia entre las dos direcciones, en grados y sin signo
-    angulo = math.degrees(angulo_c - angulo_a)
-    angulo = abs(angulo)
-    # Nos quedamos con el ángulo más pequeño
-    if angulo > 180:
-        angulo = 360 - angulo
-    return angulo
+def calculate_angle(a, b, c):
+    # a, b, c are (x, y) tuples. Returns the angle at b, between 0 and 180
+    # Direction of the segment b->a (atan2 takes y first)
+    angle_a = math.atan2(a[1] - b[1], a[0] - b[0])
+    # Direction of the segment b->c
+    angle_c = math.atan2(c[1] - b[1], c[0] - b[0])
+    # Difference between both directions, in degrees and without sign
+    angle = math.degrees(angle_c - angle_a)
+    angle = abs(angle)
+    # Keep the smallest angle
+    if angle > 180:
+        angle = 360 - angle
+    return angle
 
 
-def calcular_angulos_servos(landmarks, ancho, alto):
-    angulos = {}
-    for dedo, (base, medio, punta) in PUNTOS_ANGULO.items():
-        # Puntos en píxeles (si no, la imagen deforma los ángulos)
-        a = (landmarks[base].x * ancho, landmarks[base].y * alto)
-        b = (landmarks[medio].x * ancho, landmarks[medio].y * alto)
-        c = (landmarks[punta].x * ancho, landmarks[punta].y * alto)
-        # Ángulo de la articulación media
-        angulo = calcular_angulo(a, b, c)
-        # Dedo recto (180) = servo 0; cuanto más doblado, más sube
-        angulos[dedo] = 180 - angulo
-    return angulos
+def calculate_servo_angles(landmarks, width, height):
+    angles = {}
+    for finger, (base, middle, tip) in ANGLE_POINTS.items():
+        # Points in pixels (otherwise the image distorts the angles)
+        a = (landmarks[base].x * width, landmarks[base].y * height)
+        b = (landmarks[middle].x * width, landmarks[middle].y * height)
+        c = (landmarks[tip].x * width, landmarks[tip].y * height)
+        # Angle of the middle joint
+        angle = calculate_angle(a, b, c)
+        # Straight finger (180) = servo 0; the more it bends, the higher
+        angles[finger] = 180 - angle
+    return angles
 
 
-def calibrar(medido, recto, doblado, angulo_min, angulo_max):
-    # Qué parte del recorrido lleva el dedo: 0 = recto, 1 = doblado del todo
-    proporcion = (medido - recto) / (doblado - recto)
-    angulo = angulo_min + proporcion * (angulo_max - angulo_min)
-    # Recorta para no salirse de los límites del servo
-    return max(angulo_min, min(angulo, angulo_max))
+def calibrate(measured, straight, bent, min_angle, max_angle):
+    # How far along its travel the finger is: 0 = straight, 1 = fully bent
+    ratio = (measured - straight) / (bent - straight)
+    angle = min_angle + ratio * (max_angle - min_angle)
+    # Clamp so it stays within the servo limits
+    return max(min_angle, min(angle, max_angle))
 
 
 if __name__ == "__main__":
-    print(calcular_angulo((0, 0), (1, 0), (2, 0)))  # recto: 180
-    print(calcular_angulo((0, 0), (1, 0), (1, 1)))  # doblado: 90
+    print(calculate_angle((0, 0), (1, 0), (2, 0)))  # straight: 180
+    print(calculate_angle((0, 0), (1, 0), (1, 1)))  # bent: 90

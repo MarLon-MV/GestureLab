@@ -2,5 +2,5 @@
 __pycache__/
 *.pyc
 .DS_Store
-datos/*.csv
+data/*.csv
 CONTEXTO.md

@@ -1,34 +1,35 @@
 # GestureLab
 
-Programa en Python que reconoce gestos de la mano con la webcam y los usa para
-controlar una **mano simulada** en pantalla, con un servo virtual por dedo
-(5 servos, de 0° a 180°). Todo funciona en el ordenador, sin servos reales.
+A Python program that recognizes hand gestures with the webcam and uses them to
+control a **simulated hand** on screen, with one virtual servo per finger
+(5 servos, from 0° to 180°). Everything runs on the computer, without real
+servos.
 
-## Qué hace
+## What it does
 
-1. OpenCV lee la imagen de la webcam.
-2. MediaPipe localiza los 21 puntos (*landmarks*) de la mano.
-3. Se mide con `math` cuánto está doblado cada dedo y se mueve su servo.
-4. La mano simulada en 3D (PyBullet, mostrada con pygame) copia la postura.
-5. Si un gesto se mantiene estable, los servos van a una postura fija.
-6. Cada gesto estable se guarda con su hora en un archivo CSV.
+1. OpenCV reads the image from the webcam.
+2. MediaPipe locates the 21 points (*landmarks*) of the hand.
+3. `math` is used to measure how bent each finger is, and its servo moves.
+4. The simulated 3D hand (PyBullet, shown with pygame) copies the posture.
+5. If a gesture stays stable, the servos go to a fixed pose.
+6. Every stable gesture is saved with its time in a CSV file.
 
-El reconocimiento de gestos es código propio, a partir de distancias entre los
-puntos de la mano. MediaPipe solo se usa para localizar esos puntos.
+Gesture recognition is custom code, based on distances between the points of
+the hand. MediaPipe is only used to locate those points.
 
-## Gestos
+## Gestures
 
-| Gesto | Cómo se hace |
+| Gesture | How to do it |
 | --- | --- |
-| Mano abierta | los cinco dedos extendidos |
-| Puño | los dedos cerrados |
-| Pinza | pulgar e índice juntos, con los otros tres dedos extendidos |
+| Open hand | all five fingers extended |
+| Fist | fingers closed |
+| Pinch | thumb and index together, with the other three fingers extended |
 
-Un gesto se considera estable cuando se repite durante 5 fotogramas seguidos.
+A gesture is considered stable when it repeats for 5 frames in a row.
 
-## Instalación
+## Installation
 
-Probado en macOS (Apple Silicon) con Python 3.12.
+Tested on macOS (Apple Silicon) with Python 3.12.
 
 ```bash
 git clone https://github.com/MarLon-MV/GestureLab.git
@@ -38,72 +39,73 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-El modelo de MediaPipe (`modelos/hand_landmarker.task`) ya viene en el
-repositorio. En macOS hay que dar permiso de cámara a la terminal o a VS Code.
+The MediaPipe model (`models/hand_landmarker.task`) is already included in the
+repository. On macOS you have to give camera permission to the terminal or to
+VS Code.
 
-En macOS, `pybullet` se compila durante la instalación. Si falla, usa:
+On macOS, `pybullet` is compiled during installation. If it fails, use:
 
 ```bash
 CFLAGS="-Dfdopen=fdopen" pip install -r requirements.txt
 ```
 
-## Uso
+## Usage
 
 ```bash
 python src/main.py
 ```
 
-Se abren dos ventanas: la cámara y la mano simulada. Para salir, pulsa `q` en la
-ventana de la cámara o cierra la ventana de la mano. Si alguna ventana no
-aparece, búscala con Cmd+Tab.
+Two windows open: the camera and the simulated hand. To quit, press `q` in the
+camera window or close the hand window. If a window does not show up, look for
+it with Cmd+Tab.
 
-Para ver la gráfica de cuántas veces se ha usado cada gesto:
+To see the chart of how many times each gesture was used:
 
 ```bash
-python src/grafica.py
+python src/chart.py
 ```
 
-## Configuración
+## Configuration
 
-El archivo `config.json` se puede editar sin tocar el código:
+The `config.json` file can be edited without touching the code:
 
-- `servos`: límites de cada servo (`angulo_min`, `angulo_max`) y calibración de
-  cada dedo (`recto` y `doblado`: el ángulo medido con el dedo estirado y
-  cerrado). Si un dedo simulado no llega a cerrarse del todo, baja su valor
-  `doblado`.
-- `gestos`: el ángulo de cada servo para cada gesto.
+- `servos`: limits of each servo (`min_angle`, `max_angle`) and calibration of
+  each finger (`straight` and `bent`: the angle measured with the finger
+  stretched and closed). If a simulated finger does not close completely, lower
+  its `bent` value.
+- `gestures`: the angle of each servo for each gesture.
 
-## Registro
+## Log
 
-Los gestos se guardan en `datos/registro.csv` con estas columnas:
-`hora, gesto, pulgar, indice, corazon, anular, menique`.
+Gestures are saved in `data/log.csv` with these columns:
+`time, gesture, thumb, index, middle, ring, pinky`.
 
-## Estructura
+## Structure
 
-| Archivo | Contenido |
+| File | Content |
 | --- | --- |
-| `src/main.py` | bucle principal: cámara, detección, servos y ventanas |
-| `src/gestos.py` | clase base `Gesto` y un gesto por cada clase derivada |
-| `src/estabilizador.py` | acepta un gesto solo si se repite (`deque`) |
-| `src/angulos.py` | ángulo de cada dedo y calibración |
-| `src/actuadores.py` | clase base `Actuador`, `ActuadorServo` y creación de los servos |
-| `src/mano_3d.py` | dibujo de la mano 3D (`Mano3D`) y barras de los servos |
-| `src/configuracion.py` | lectura de `config.json` |
-| `src/registro.py` | escritura del CSV |
-| `src/grafica.py` | gráfica con pandas y matplotlib |
+| `src/main.py` | main loop: camera, detection, servos and windows |
+| `src/gestures.py` | `Gesture` base class and one derived class per gesture |
+| `src/stabilizer.py` | accepts a gesture only if it repeats (`deque`) |
+| `src/angles.py` | angle of each finger and calibration |
+| `src/actuators.py` | `Actuator` base class, `ServoActuator` and servo creation |
+| `src/hand_3d.py` | drawing of the 3D hand (`Hand3D`) and the servo bars |
+| `src/config_loader.py` | reading of `config.json` |
+| `src/logger.py` | writing of the CSV |
+| `src/chart.py` | chart with pandas and matplotlib |
 
-## Errores habituales
+## Common errors
 
-El programa avisa y termina si no puede cargar `config.json`, el modelo de
-MediaPipe o el modelo 3D, si a `config.json` le faltan datos de algún dedo o si
-no se puede abrir la cámara. Si un gesto no tiene postura válida en
-`config.json`, avisa y sigue funcionando.
+The program shows a message and exits if it cannot load `config.json`, the
+MediaPipe model or the 3D model, if `config.json` is missing data for any
+finger, or if the camera cannot be opened. If a gesture has no valid pose in
+`config.json`, it shows a message and keeps running.
 
-## Créditos
+## Credits
 
-El modelo 3D de la mano (`modelos/handbot/`) es de Devashish Harsh, del proyecto
-[OpenCV-HandBot](https://github.com/DevashishHarsh/OpenCV-HandBot), con licencia
-MIT (incluida en `modelos/handbot/LICENSE`).
+The 3D hand model (`models/handbot/`) is by Devashish Harsh, from the
+[OpenCV-HandBot](https://github.com/DevashishHarsh/OpenCV-HandBot) project,
+under the MIT license (included in `models/handbot/LICENSE`).
 
-De ese proyecto solo se usa el modelo 3D. El código que lo conecta con los
-servos (`src/mano_3d.py`) es de GestureLab.
+Only the 3D model is used from that project. The code that connects it to the
+servos (`src/hand_3d.py`) belongs to GestureLab.

@@ -1,21 +1,21 @@
 from collections import deque
 
-FOTOGRAMAS_ESTABLES = 5
+STABLE_FRAMES = 5
 
 
-class Estabilizador:
+class Stabilizer:
     def __init__(self):
-        # Crea self.historial como una deque con maxlen=FOTOGRAMAS_ESTABLES
-        self.historial = deque(maxlen=FOTOGRAMAS_ESTABLES)
+        # Creates self.history as a deque with maxlen=STABLE_FRAMES
+        self.history = deque(maxlen=STABLE_FRAMES)
 
-    def actualizar(self, nombre_gesto):
-        # Añade nombre_gesto al historial (método append)
-        self.historial.append(nombre_gesto)
-        # Si el historial aún no está lleno, devuelve None
-        if len(self.historial) < FOTOGRAMAS_ESTABLES:
+    def update(self, gesture_name):
+        # Adds gesture_name to the history (append method)
+        self.history.append(gesture_name)
+        # If the history is not full yet, return None
+        if len(self.history) < STABLE_FRAMES:
             return None
-        # Si todos los elementos son iguales, devuelve ese gesto
-        if len(set(self.historial)) == 1:
-            return self.historial[0]
-        # Si no, devuelve None
+        # If all the elements are equal, return that gesture
+        if len(set(self.history)) == 1:
+            return self.history[0]
+        # Otherwise, return None
         return None

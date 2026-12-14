@@ -1,57 +1,57 @@
 {
     "servos": {
-        "pulgar": {
-            "angulo_min": 0,
-            "angulo_max": 180,
-            "recto": 18,
-            "doblado": 78
+        "thumb": {
+            "min_angle": 0,
+            "max_angle": 180,
+            "straight": 18,
+            "bent": 78
         },
-        "indice": {
-            "angulo_min": 0,
-            "angulo_max": 180,
-            "recto": 10,
-            "doblado": 155
+        "index": {
+            "min_angle": 0,
+            "max_angle": 180,
+            "straight": 10,
+            "bent": 155
         },
-        "corazon": {
-            "angulo_min": 0,
-            "angulo_max": 180,
-            "recto": 5,
-            "doblado": 145
+        "middle": {
+            "min_angle": 0,
+            "max_angle": 180,
+            "straight": 5,
+            "bent": 145
         },
-        "anular": {
-            "angulo_min": 0,
-            "angulo_max": 180,
-            "recto": 5,
-            "doblado": 145
+        "ring": {
+            "min_angle": 0,
+            "max_angle": 180,
+            "straight": 5,
+            "bent": 145
         },
-        "menique": {
-            "angulo_min": 0,
-            "angulo_max": 180,
-            "recto": 8,
-            "doblado": 135
+        "pinky": {
+            "min_angle": 0,
+            "max_angle": 180,
+            "straight": 8,
+            "bent": 135
         }
     },
-    "gestos": {
-        "mano_abierta": {
-            "pulgar": 0,
-            "indice": 0,
-            "corazon": 0,
-            "anular": 0,
-            "menique": 0
+    "gestures": {
+        "open_hand": {
+            "thumb": 0,
+            "index": 0,
+            "middle": 0,
+            "ring": 0,
+            "pinky": 0
         },
-        "puño": {
-            "pulgar": 180,
-            "indice": 180,
-            "corazon": 180,
-            "anular": 180,
-            "menique": 180
+        "fist": {
+            "thumb": 180,
+            "index": 180,
+            "middle": 180,
+            "ring": 180,
+            "pinky": 180
         },
-        "pinza": {
-            "pulgar": 90,
-            "indice": 90,
-            "corazon": 0,
-            "anular": 0,
-            "menique": 0
+        "pinch": {
+            "thumb": 90,
+            "index": 90,
+            "middle": 0,
+            "ring": 0,
+            "pinky": 0
         }
     }
 }
