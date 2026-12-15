@@ -30,7 +30,7 @@ class Gesture:
 
     def is_thumb_extended(self, landmarks):
         # The thumb is measured from the base of the pinky (17), not the wrist.
-        # Its tip is point 4 and its joint is point 3.
+
         base_to_tip = self.distance(
             landmarks[17], landmarks[4])  # pinky base, thumb tip
         base_to_joint = self.distance(
@@ -75,22 +75,22 @@ class PinchGesture(Gesture):
         # Distance between the tips of the thumb and the index finger
         thumb_to_index = self.distance(
             landmarks[4], landmarks[8])  # thumb tip, index tip
-        # Size of the palm (from the wrist to point 9)
+        # Size of the palm
         palm_size = self.distance(
             landmarks[WRIST], landmarks[9])  # wrist, middle base
         # The first one divided by the second one
         return thumb_to_index / palm_size
 
     def detect(self, landmarks):
-        # 1. Thumb and index together: the ratio is below the threshold
+        # Thumb and index together: the ratio is below the threshold
         if self.calculate_ratio(landmarks) >= PINCH_THRESHOLD:
             return False
 
-        # 2. Middle, ring and pinky must be extended (the index does not count)
+        # Middle, ring and pinky must be extended (the index does not count)
         for name in ["middle", "ring", "pinky"]:
             tip, joint = FINGERS[name]
             if not self.is_finger_extended(landmarks, tip, joint):
                 return False
 
-        # 3. If no check failed, it is a pinch
+        # If no check failed, it is a pinch
         return True
