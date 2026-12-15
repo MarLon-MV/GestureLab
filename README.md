@@ -88,7 +88,7 @@ Gestures are saved in `data/log.csv` with these columns:
 | `src/gestures.py` | `Gesture` base class and one derived class per gesture |
 | `src/stabilizer.py` | accepts a gesture only if it repeats (`deque`) |
 | `src/angles.py` | angle of each finger and calibration |
-| `src/actuators.py` | `Actuator` base class, `ServoActuator` and servo creation |
+| `src/actuators.py` | `ServoActuator` (one virtual servo) and servo creation |
 | `src/hand_3d.py` | drawing of the 3D hand (`Hand3D`) and the servo bars |
 | `src/config.json` | servo limits, calibration and pose of each gesture |
 | `src/config_loader.py` | reading of `config.json` |

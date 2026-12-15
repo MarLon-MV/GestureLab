@@ -1,16 +1,7 @@
-class Actuator:
-    def __init__(self, name):
+class ServoActuator:
+    def __init__(self, name, min_angle=0, max_angle=180):
         self.name = name
 
-    def execute(self, value):
-        # Every derived class must override this method
-        raise NotImplementedError("Every actuator must implement execute()")
-
-
-class ServoActuator(Actuator):
-    def __init__(self, name, min_angle=0, max_angle=180):
-        super().__init__(name)
-        # Own limits of each servo
         self.min_angle = min_angle
         self.max_angle = max_angle
         # Starts at the minimum position
