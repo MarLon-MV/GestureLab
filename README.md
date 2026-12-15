@@ -29,24 +29,12 @@ A gesture is considered stable when it repeats for 5 frames in a row.
 
 ## Installation
 
-Tested on macOS (Apple Silicon) with Python 3.12.
-
 ```bash
 git clone https://github.com/MarLon-MV/GestureLab.git
 cd GestureLab
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-The MediaPipe model (`models/hand_landmarker.task`) is already included in the
-repository. On macOS you have to give camera permission to the terminal or to
-VS Code.
-
-On macOS, `pybullet` is compiled during installation. If it fails, use:
-
-```bash
-CFLAGS="-Dfdopen=fdopen" pip install -r requirements.txt
 ```
 
 ## Usage
@@ -56,8 +44,7 @@ python src/main.py
 ```
 
 Two windows open: the camera and the simulated hand. To quit, press `q` in the
-camera window or close the hand window. If a window does not show up, look for
-it with Cmd+Tab.
+camera window or close the hand window.
 
 To see the chart of how many times each gesture was used:
 
@@ -94,13 +81,6 @@ Gestures are saved in `data/log.csv` with these columns:
 | `src/config_loader.py` | reading of `config.json` |
 | `src/logger.py` | writing of the CSV |
 | `src/chart.py` | chart with pandas and matplotlib |
-
-## Common errors
-
-The program shows a message and exits if it cannot load `config.json`, the
-MediaPipe model or the 3D model, if `config.json` is missing data for any
-finger, or if the camera cannot be opened. If a gesture has no valid pose in
-`config.json`, it shows a message and keeps running.
 
 ## Credits
 
