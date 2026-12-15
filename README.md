@@ -10,7 +10,7 @@ servos.
 1. OpenCV reads the image from the webcam.
 2. MediaPipe locates the 21 points (*landmarks*) of the hand.
 3. `math` is used to measure how bent each finger is, and its servo moves.
-4. The simulated 3D hand (PyBullet, shown with pygame) copies the posture.
+4. The simulated 3D hand (PyBullet, shown with OpenCV) copies the posture.
 5. If a gesture stays stable, the servos go to a fixed pose.
 6. Every stable gesture is saved with its time in a CSV file.
 

@@ -1,7 +1,6 @@
 opencv-contrib-python==5.1.0.95
 numpy==2.5.5
 mediapipe==1.2.3
-pygame==2.6.1
 matplotlib==3.11.2
 pandas==3.1.2
 # pybullet is compiled; on macOS: CFLAGS="-Dfdopen=fdopen" pip install -r requirements.txt

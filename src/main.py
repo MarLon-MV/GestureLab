@@ -4,7 +4,6 @@ import os
 import cv2
 import mediapipe as mp
 import pybullet as p
-import pygame
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
@@ -84,11 +83,6 @@ def main():
     # and OpenHandGesture would hide it
     gestures = [PinchGesture(), FistGesture(), OpenHandGesture()]
     stabilizer = Stabilizer()
-    # pygame window and one servo per finger
-    pygame.init()
-    screen = pygame.display.set_mode((600, 500))
-    pygame.display.set_caption("Simulated hand")
-    should_quit = False
     last_gesture = None
 
     while True:
@@ -164,21 +158,14 @@ def main():
 
         cv2.imshow("GestureLab", frame)
 
-        # The X of the pygame window also closes the program
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                should_quit = True
-
         # Without a hand in view, the servos keep their last angle
-        hand_3d.draw(screen, servos)
-        pygame.display.flip()
+        cv2.imshow("Simulated hand", hand_3d.draw(servos))
 
-        if cv2.waitKey(1) == ord("q") or should_quit:
+        if cv2.waitKey(1) == ord("q"):
             break
 
     camera.release()
     hand_3d.close()
-    pygame.quit()
     detector.close()
     cv2.destroyAllWindows()
 
