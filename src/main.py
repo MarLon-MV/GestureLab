@@ -79,8 +79,6 @@ def main():
         detector.close()
         return
 
-    # Pinch goes first: with 3 fingers extended it can also count 5 fingers
-    # and OpenHandGesture would hide it
     gestures = [PinchGesture(), FistGesture(), OpenHandGesture()]
     stabilizer = Stabilizer()
     last_gesture = None
@@ -93,13 +91,13 @@ def main():
             print("The frame could not be read.")
             break
 
-        frame = cv2.flip(frame, 1)
-
+        frame = cv2.flip(frame, 1)  # mirrior effect
+        # convert to RGB for mediapipe
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB,
+                            data=rgb)  # convert to mediapipe image
 
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-
-        result = detector.detect(mp_image)
+        result = detector.detect(mp_image)  # detect hand landmarks
 
         # Reset on every frame: if there is no gesture, it stays None
         detected_gesture = None
