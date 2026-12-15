@@ -1,12 +1,12 @@
 import math
 
-# finger -> (base, middle joint, tip)
+# finger -> (base, middle joint, tip), as MediaPipe landmark numbers
 ANGLE_POINTS = {
-    "thumb": (2, 3, 4),
-    "index": (5, 6, 8),
-    "middle": (9, 10, 12),
-    "ring": (13, 14, 16),
-    "pinky": (17, 18, 20),
+    "thumb": (2, 3, 4),      # thumb MCP, thumb IP, thumb tip
+    "index": (5, 6, 8),      # index MCP, index PIP, index tip
+    "middle": (9, 10, 12),   # middle MCP, middle PIP, middle tip
+    "ring": (13, 14, 16),    # ring MCP, ring PIP, ring tip
+    "pinky": (17, 18, 20),   # pinky MCP, pinky PIP, pinky tip
 }
 
 

@@ -4,10 +4,10 @@ WRIST = 0
 PINCH_THRESHOLD = 0.3
 # Dictionary: finger name -> tuple (tip, middle joint)
 FINGERS = {
-    "index": (8, 6),
-    "middle": (12, 10),
-    "ring": (16, 14),
-    "pinky": (20, 18),
+    "index": (8, 6),     # index tip, index PIP
+    "middle": (12, 10),  # middle tip, middle PIP
+    "ring": (16, 14),    # ring tip, ring PIP
+    "pinky": (20, 18),   # pinky tip, pinky PIP
 }
 
 
@@ -31,8 +31,8 @@ class Gesture:
     def is_thumb_extended(self, landmarks):
         # The thumb is measured from the base of the pinky (17), not the wrist.
         # Its tip is point 4 and its joint is point 3.
-        base_to_tip = self.distance(landmarks[17], landmarks[4])
-        base_to_joint = self.distance(landmarks[17], landmarks[3])
+        base_to_tip = self.distance(landmarks[17], landmarks[4])  # pinky base, thumb tip
+        base_to_joint = self.distance(landmarks[17], landmarks[3])  # pinky base, thumb IP
         return base_to_tip > base_to_joint
 
     def count_fingers(self, landmarks):
@@ -72,9 +72,9 @@ class PinchGesture(Gesture):
 
     def calculate_ratio(self, landmarks):
         # Distance between the tips of the thumb and the index finger
-        thumb_to_index = self.distance(landmarks[4], landmarks[8])
+        thumb_to_index = self.distance(landmarks[4], landmarks[8])  # thumb tip, index tip
         # Size of the palm (from the wrist to point 9)
-        palm_size = self.distance(landmarks[WRIST], landmarks[9])
+        palm_size = self.distance(landmarks[WRIST], landmarks[9])  # wrist, middle base
         # The first one divided by the second one
         return thumb_to_index / palm_size
 
