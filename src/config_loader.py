@@ -1,12 +1,8 @@
 import json
 import os
 
-# Folder that contains this file (src)
-SRC_DIR = os.path.dirname(os.path.abspath(__file__))
-# The folder above is the project root
-PROJECT_DIR = os.path.dirname(SRC_DIR)
-# Full path of config.json, wherever the program is run from
-CONFIG_PATH = os.path.join(PROJECT_DIR, "config.json")
+CONFIG_PATH = os.path.join(os.path.dirname(
+    os.path.abspath(__file__)), "config.json")
 
 
 def load_config(path):

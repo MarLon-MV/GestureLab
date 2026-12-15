@@ -67,7 +67,7 @@ python src/chart.py
 
 ## Configuration
 
-The `config.json` file can be edited without touching the code:
+The `src/config.json` file can be edited without touching the code:
 
 - `servos`: limits of each servo (`min_angle`, `max_angle`) and calibration of
   each finger (`straight` and `bent`: the angle measured with the finger
@@ -90,6 +90,7 @@ Gestures are saved in `data/log.csv` with these columns:
 | `src/angles.py` | angle of each finger and calibration |
 | `src/actuators.py` | `Actuator` base class, `ServoActuator` and servo creation |
 | `src/hand_3d.py` | drawing of the 3D hand (`Hand3D`) and the servo bars |
+| `src/config.json` | servo limits, calibration and pose of each gesture |
 | `src/config_loader.py` | reading of `config.json` |
 | `src/logger.py` | writing of the CSV |
 | `src/chart.py` | chart with pandas and matplotlib |
